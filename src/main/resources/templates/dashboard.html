@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja" th:replace="~{layout :: layout(~{::content})}">
+
+<body>
+	<div th:fragment="content">
+		<h2>ダッシュボード</h2>
+
+		<form id="filter-form" class="search-form">
+			<label>期間:
+				<input type="date" name="from" th:value="${from}">
+				〜
+				<input type="date" name="to" th:value="${to}">
+			</label>
+
+			<label>メンバー:
+				<select name="userId">
+					<option value="">（全員）</option>
+					<option th:each="u : ${users}" th:value="${u.id}" th:selected="${u.id} == ${selectedUserId}"
+						th:text="${u.name}">user</option>
+				</select>
+			</label>
+
+			<label>プロジェクト:
+				<select name="projectId">
+					<option value="">（全件）</option>
+					<option th:each="p : ${projects}" th:value="${p.id}" th:selected="${p.id} == ${selectedProjectId}"
+						th:text="${p.name}">project</option>
+				</select>
+			</label>
+
+			<button type="submit">反映</button>
+			<button type="button" id="reset-filter">リセット</button>
+		</form>
+
+		<section class="dashboard-grid">
+			<div class="card">
+				<h3>日別工数（時間）</h3>
+				<canvas id="hoursChart"></canvas>
+			</div>
+
+			<div class="card">
+				<h3>プロジェクト別累計工数</h3>
+				<table id="project-table">
+					<thead>
+						<tr>
+							<th>プロジェクト</th>
+							<th>クライアント</th>
+							<th>総工数(h)</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td colspan="3">データ読込中...</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="card">
+			<h3>直近データ一覧（APIレスポンスを元にJSで描画）</h3>
+			<table id="raw-table">
+				<thead>
+					<tr>
+						<th>日付</th>
+						<th>メンバー</th>
+						<th>プロジェクト</th>
+						<th>工数(h)</th>
+						<th>区分</th>
+						<th>メモ</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td colspan="6">データ読込中...</td>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+
+		<script th:src="@{/js/dashboard.js}"></script>
+		<script th:inline="javascript">
+			// サーバーから初期値をJSに渡す（localStorage復元前のデフォルト用）
+			const initialFilter = {
+				from: /*[[${from}]]*/ null,
+				to: /*[[${to}]]*/ null,
+				userId: /*[[${selectedUserId}]]*/ null,
+				projectId: /*[[${selectedProjectId}]]*/ null
+			};
+		</script>
+	</div>
+</body>
+
+</html>
